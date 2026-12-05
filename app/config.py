@@ -13,3 +13,4 @@ class Settings(BaseSettings):
     retry_jitter_seconds: float = Field(default=0.05, ge=0)
     circuit_breaker_failure_threshold: int = Field(default=3, ge=1)
     circuit_breaker_recovery_seconds: float = Field(default=10, gt=0)
+    bulkhead_max_concurrent_requests: int = Field(default=3, ge=1)

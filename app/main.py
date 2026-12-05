@@ -18,7 +18,10 @@ def create_app(settings: Settings | None = None,
     async def lifespan(application: FastAPI):
         async with httpx.AsyncClient(base_url=str(config.warehouse_base_url),
                                     transport=transport,
-                                    timeout=config.warehouse_timeout_seconds) as http:
+                                    timeout=config.warehouse_timeout_seconds,
+                                    limits=httpx.Limits(
+                                        max_connections=config.bulkhead_max_concurrent_requests,
+                                        max_keepalive_connections=config.bulkhead_max_concurrent_requests)) as http:
             application.state.warehouse = WarehouseClient(http)
             application.state.availability = AvailabilityService(application.state.warehouse, config)
             yield
