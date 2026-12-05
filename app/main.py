@@ -17,9 +17,10 @@ def create_app(settings: Settings | None = None,
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         async with httpx.AsyncClient(base_url=str(config.warehouse_base_url),
-                                    transport=transport) as http:
+                                    transport=transport,
+                                    timeout=config.warehouse_timeout_seconds) as http:
             application.state.warehouse = WarehouseClient(http)
-            application.state.availability = AvailabilityService(application.state.warehouse)
+            application.state.availability = AvailabilityService(application.state.warehouse, config)
             yield
 
     application = FastAPI(title="Сервис заявок", lifespan=lifespan)
