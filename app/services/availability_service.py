@@ -1,5 +1,6 @@
 from app.clients.warehouse_client import WarehouseClient
 from app.config import Settings
+from app.patterns.retry import retry
 from app.patterns.timeout import with_timeout
 
 
@@ -10,8 +11,13 @@ class AvailabilityService:
 
     async def check(self, sku: str, quantity: int) -> bool:
         return await with_timeout(
-            lambda: self._execute(sku, quantity),
-             self.settings.request_deadline_seconds
+            lambda: retry(
+                lambda: self._execute(sku, quantity),
+                self.settings.retry_max_attempts,
+                self.settings.retry_delay_seconds,
+                self.settings.retry_jitter_seconds
+            ),
+            self.settings.request_deadline_seconds
         )
 
     async def _execute(self, sku: str, quantity: int) -> bool:

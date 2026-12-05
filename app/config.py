@@ -8,3 +8,6 @@ class Settings(BaseSettings):
     warehouse_base_url: HttpUrl = "http://localhost:8081"
     warehouse_timeout_seconds: float = Field(default=1, gt=0)
     request_deadline_seconds: float = Field(default=3, gt=0)
+    retry_max_attempts: int = Field(default=2, ge=1, le=2)
+    retry_delay_seconds: float = Field(default=0.2, ge=0)
+    retry_jitter_seconds: float = Field(default=0.05, ge=0)
