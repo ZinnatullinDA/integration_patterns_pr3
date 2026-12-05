@@ -11,3 +11,5 @@ class Settings(BaseSettings):
     retry_max_attempts: int = Field(default=2, ge=1, le=2)
     retry_delay_seconds: float = Field(default=0.2, ge=0)
     retry_jitter_seconds: float = Field(default=0.05, ge=0)
+    circuit_breaker_failure_threshold: int = Field(default=3, ge=1)
+    circuit_breaker_recovery_seconds: float = Field(default=10, gt=0)
