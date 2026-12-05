@@ -1,0 +1,18 @@
+services:
+  work-orders:
+    environment:
+      WAREHOUSE_BASE_URL: http://warehouse-demo:8081
+    depends_on:
+      warehouse-demo:
+        condition: service_healthy
+
+  warehouse-demo:
+    build: .
+    command: ["uvicorn", "app.demo_warehouse:app", "--host", "0.0.0.0", "--port", "8081"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/openapi.json')"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

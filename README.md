@@ -4,7 +4,7 @@
 
 FastAPI-сервис проверяет наличие запчастей через внешний HTTP REST API и независимо
 возвращает заявки из памяти. Python 3.12+, Uvicorn, HTTPX AsyncClient, Pydantic,
-asyncio, logging, pytest и pytest-asyncio. Базы данных и брокеры не требуются.
+asyncio, logging, pytest и pytest-asyncio.
 
 ## Контракт склада
 
@@ -23,6 +23,7 @@ GET /v1/parts/P-42/availability?quantity=3
 400 означает некорректный запрос, 404 — неизвестный артикул, 503 — временную
 недоступность. Проверяются JSON, типы полей и соответствие sku/quantity запросу.
 Полноценный сервис склада не реализован: тесты используют HTTPX MockTransport.
+Для ручной демонстрации доступна отдельная заглушка `app/demo_warehouse.py`.
 
 ## Архитектура
 
@@ -155,6 +156,34 @@ docker compose up --build
 
 Без `.env` Compose использует `host.docker.internal:8081`. Если `.env` скопирован
 из примера, замените в нём адрес или задайте переменную окружения, как показано выше.
+
+## Демонстрационный склад для скриншотов
+
+Запуск приложения вместе с заглушкой:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+```
+
+Swagger приложения: http://localhost:8000/docs. Swagger заглушки: http://localhost:8081/docs.
+У заглушки фиксированный остаток `P-42`: 10 штук. Количество 3 возвращает
+`AVAILABLE`, 11 — `NOT_AVAILABLE`, неизвестный артикул — HTTP 404.
+Остаток не уменьшается: это демонстрация проверки, без резервирования.
+Демонстрационная конфигурация направляет приложение к контейнеру `warehouse-demo`.
+
+Для демонстрации отказа остановите склад:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.demo.yml stop warehouse-demo
+# Восстановление склада (после открытия Circuit Breaker подождите 10 секунд):
+docker compose -f docker-compose.yml -f docker-compose.demo.yml start warehouse-demo
+```
+
+Остановка обоих сервисов:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.demo.yml down
+```
 
 ## API и отказы
 
